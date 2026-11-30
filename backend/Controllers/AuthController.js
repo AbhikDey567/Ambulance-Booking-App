@@ -1,5 +1,4 @@
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const UserModel = require("../Models/User");
 const DriverModel = require("../Models/Driver");
 const { generateToken } = require("../Middlewares/AuthValidation");

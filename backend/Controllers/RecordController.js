@@ -1,6 +1,5 @@
 const Record = require('../Models/Record'); // path to the Record model you created
-const User = require('../Models/User'); // optional, used only for population reference
-const Driver = require('../Models/Driver'); // optional, used only for population reference
+
 
 // Create Record
 const createRecord = async (req, res) => {
