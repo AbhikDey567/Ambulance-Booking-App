@@ -21,8 +21,10 @@ import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import useDriverLocationTracking from "./hooks/useDriverLocationTracking";
 
 function App() {
+  useDriverLocationTracking();
   return (
     <div className="app">
       <Navbar />

@@ -5,7 +5,8 @@ const {
   driverSignup,
   driverLogin,
   getAllDrivers,
-  updateDriverAvailability
+  updateDriverAvailability,
+  updateDriverLocation
 } = require('../Controllers/AuthController');
 
 const {
@@ -33,6 +34,7 @@ router.post('/driver/login', driverLoginValidation, driverLogin);
 // PROTECTED ROUTE
 // ==========================
 router.put("/driver/availability/:id", verifyToken, verifyRole(["driver"]), updateDriverAvailability);
+router.patch("/driver/location", verifyToken, verifyRole(["driver"]), updateDriverLocation);
 
 router.get('/driver/profile', verifyToken, (req, res) => {
   if (req.user.role !== 'driver') {

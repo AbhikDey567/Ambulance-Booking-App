@@ -79,7 +79,7 @@ const login = async (req, res) => {
 // ==========================
 // DRIVER AUTH
 // ==========================
-// DRIVER SIGNUP (updated to match frontend that doesn't send `available`)
+// DRIVER SIGNUP
 const driverSignup = async (req, res) => {
   try {
     const {
@@ -90,7 +90,6 @@ const driverSignup = async (req, res) => {
       password,
       location,
       typeOfAmbulance,
-      // removed `available` from destructuring — frontend doesn't send it
     } = req.body;
 
     // Basic validation
@@ -113,7 +112,7 @@ const driverSignup = async (req, res) => {
         .json({ message: "Invalid or missing fields", success: false });
     }
 
-    // Validate ambulance types (keep in sync with frontend)
+    // Validate ambulance types 
     const ALLOWED_AMBULANCE_TYPES = [
       "BLS",
       "ALS",
@@ -283,5 +282,64 @@ const updateDriverAvailability = async (req, res) => {
     return res.status(500).json({ success: false, message: "Server error" });
   }
 };
+const updateDriverLocation = async (req, res) => {
+  try {
+    const { lat, lng } = req.body;
 
-module.exports = { signup, login, driverSignup, driverLogin, getAllDrivers, updateDriverAvailability };
+    // Validate coordinates
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid coordinates"
+      });
+    }
+
+    // Extract driver ID from verified JWT
+    const driverId = req.user._id;
+
+    const updatedDriver = await DriverModel.findByIdAndUpdate(
+      driverId,
+      {
+        $set: {
+          "location.lat": lat,
+          "location.lng": lng,
+          locationUpdatedAt: new Date()
+        }
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    ).select("location locationUpdatedAt");
+
+    if (!updatedDriver) {
+      return res.status(404).json({
+        success: false,
+        message: "Driver not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Location updated successfully",
+      location: updatedDriver.location,
+      locationUpdatedAt: updatedDriver.locationUpdatedAt
+    });
+
+  } catch (err) {
+    console.error("Location update error:", err);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update location"
+    });
+  }
+};
+module.exports = { signup, login, driverSignup, driverLogin, getAllDrivers, updateDriverAvailability , updateDriverLocation };
